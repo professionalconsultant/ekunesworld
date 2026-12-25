@@ -116,3 +116,10 @@ Posts are stored in Supabase; the site reads them when it loads.
 5. Open `/admin.html` on your site and sign in.
 
 The publishable key is safe to publish: the database rules let the public only read posts, and only the logged-in user write.
+
+## Making sure visitors see updates (GitHub Pages)
+
+GitHub Pages lets browsers keep a page for up to 10 minutes and the setting can't be changed.
+CSS and JavaScript links in `index.html` therefore end in `?v=…`. **Whenever you change a CSS or JS
+file, change that value** (for example `?v=20261230a`) in all five links, so every browser fetches the new files
+right away instead of using an old copy.
