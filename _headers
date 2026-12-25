@@ -1,0 +1,11 @@
+# Cloudflare Pages: browsers must re-check with the server before reusing a page, style or script.
+# "no-cache" does not stop caching; it forces a quick check, so visitors always get the latest
+# version and an unchanged file costs almost nothing (304 Not Modified).
+/
+  Cache-Control: no-cache
+/*.html
+  Cache-Control: no-cache
+/assets/css/*
+  Cache-Control: no-cache
+/assets/js/*
+  Cache-Control: no-cache
