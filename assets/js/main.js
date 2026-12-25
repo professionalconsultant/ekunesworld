@@ -172,26 +172,50 @@
     </header>`;
 
   /* ---------- Views ---------- */
+  const kindOf = (p) => {
+    const sec = sectionOf(p.section);
+    const sub = subOf(sec, p.sub);
+    return sub ? loc(sub.name) : t("nav." + p.section);
+  };
+  const card = (p, cls = "") => {
+    const sec = sectionOf(p.section);
+    return `
+      <article class="card ${cls}">
+        <a class="card-media" href="#read/${esc(p.slug)}" tabindex="-1" aria-hidden="true">${media({ tone: sec.tone, text: "", image: p.image, alt: "" })}</a>
+        <p class="card-kind"><a href="#${p.section}">${esc(kindOf(p))}</a></p>
+        <h3 class="card-title"><a href="#read/${esc(p.slug)}">${esc(loc(p.title))}</a></h3>
+        <p class="card-excerpt">${esc(loc(p.excerpt))}</p>
+        <p class="card-by"><time datetime="${esc(p.date)}">${fmtDate(p.date)}</time><span>${esc(t("card.min", { n: p.read }))}</span></p>
+      </article>`;
+  };
+  const cardGrid = (list) => `<div class="card-grid">${list.map((p) => card(p)).join("")}</div>`;
+
   const viewHome = () => {
     loadFont("ko"); loadFont("zh"); loadFont("ja"); // the language list in the hero shows every script
     const others = LANG_ORDER.filter((c) => c !== lang);
     const latest = byDate(POSTS).slice(0, 6);
 
-    const spreads = SECTIONS.map((s) => {
-      const subs = s.subs.map((x) => {
-        const n = POSTS.filter((p) => p.section === s.id && p.sub === x.id).length;
-        return `<li><a href="#${s.id}/${x.id}"><span>${esc(loc(x.name))}</span>${n ? `<span class="count">${n}</span>` : ""}</a></li>`;
-      }).join("");
+    const lede = byDate(POSTS).slice(0, 5);
+    const topStories = lede.length ? `
+      <section class="top" aria-label="${esc(t("home.latestTitle"))}">
+        <div class="top-grid">
+          <div class="top-col top-col--l">${lede.slice(1, 3).map((p) => card(p, "card--text")).join("")}</div>
+          <div class="top-col top-col--c">${card(lede[0], "card--lead")}</div>
+          <div class="top-col top-col--r">${lede.slice(3, 5).map((p) => card(p, "card--text")).join("")}</div>
+        </div>
+      </section>` : "";
+
+    const spreads = contentSections().map((s) => {
+      const posts = byDate(POSTS.filter((p) => p.section === s.id)).slice(0, 4);
+      const subs = s.subs.map((x) => `<a href="#${s.id}/${x.id}">${esc(loc(x.name))}</a>`).join("");
       return `
-        <article class="spread">
-          <a class="spread-media" href="#${s.id}" tabindex="-1" aria-hidden="true">${media({ tone: s.tone, text: loc(s.title), image: s.image, pos: s.imagePosition, alt: loc(s.title) })}</a>
-          <div class="spread-text">
-            <h3 class="spread-title"><span class="spread-num">${s.num}</span>${esc(loc(s.title))}</h3>
-            <p class="spread-tagline">${esc(loc(s.tagline))}</p>
-            <ul class="spread-subs">${subs}</ul>
-            <a class="text-link" href="#${s.id}">${esc(loc(s.cta))}</a>
-          </div>
-        </article>`;
+        <section class="rail">
+          <header class="rail-head">
+            <h2 class="rail-title"><a href="#${s.id}">${esc(loc(s.title))}</a></h2>
+            <nav class="rail-subs" aria-label="${esc(loc(s.title))}">${subs}</nav>
+          </header>
+          ${posts.length ? `<div class="rail-grid">${posts.map((p) => card(p)).join("")}</div>` : `<p class="rail-empty">${esc(loc(s.tagline))}</p>`}
+        </section>`;
     }).join("");
 
     const services = [1, 2, 3, 4, 5, 6].map((n) => `<li>${t(`collab.s${n}t`)}</li>`).join("");
@@ -204,6 +228,7 @@
 
     return {
       html: `
+      ${topStories}
       <section class="hero">
         <div class="hero-main">
           <h1 class="hero-title anim" style="--d:0">${t("hero.title")}</h1>
@@ -245,22 +270,7 @@
         </div>
       </section>
 
-      <section class="block block--tint" aria-labelledby="sections-title">
-        <div class="wrap">
-          <h2 class="h2" id="sections-title">${t("home.sectionsTitle")}</h2>
-          <div class="spreads">${spreads}</div>
-        </div>
-      </section>
-
-      <section class="block" aria-labelledby="latest-title">
-        <div class="wrap">
-          <div class="block-head">
-            <h2 class="h2" id="latest-title">${t("home.latestTitle")}</h2>
-            <a class="text-link" href="#journal">${t("home.viewAll")}</a>
-          </div>
-          ${entries(latest, true)}
-        </div>
-      </section>
+      <div class="rails wrap">${spreads}</div>
 
       <section class="band" aria-labelledby="band-title">
         <div class="wrap band-grid">
@@ -297,7 +307,7 @@
         })}
         ${tabs(items, sub ? sub.id : "", loc(s.title))}
         <section class="listing"><div class="wrap">
-          ${list.length ? entries(list, false) : `<div class="empty"><p>${t("section.empty")}</p><a class="text-link" href="#journal">${t("home.viewAll")}</a></div>`}
+          ${list.length ? cardGrid(list) : `<div class="empty"><p>${t("section.empty")}</p><a class="text-link" href="#journal">${t("home.viewAll")}</a></div>`}
         </div></section>
         ${s.id === "style" ? `
         <section class="band" aria-labelledby="stylist-title">
@@ -326,7 +336,7 @@
       html: `
         ${pageHead({ title: t("journal.title"), intro: t("journal.text") })}
         ${tabs(items, s ? s.id : "", t("journal.title"))}
-        <section class="listing"><div class="wrap">${entries(list, !s)}</div></section>`,
+        <section class="listing"><div class="wrap">${cardGrid(list)}</div></section>`,
       title: t("journal.title"),
       nav: "",
       key: "list:journal"
@@ -363,33 +373,34 @@
             </nav>
             <h1 class="article-title">${esc(loc(p.title))}</h1>
             <p class="article-lede">${esc(loc(p.excerpt))}</p>
+            <p class="byline">
+              <span>${t("article.byLabel")} <strong>${esc(SITE.author)}</strong></span>
+              <time datetime="${esc(p.date)}">${fmtDate(p.date)}</time>
+              <span>${esc(t("card.min", { n: p.read }))}</span>
+              ${isAdmin() ? `<a class="text-link" href="admin.html#edit/${esc(encodeURIComponent(p.slug))}">Edit this article</a>` : ""}
+            </p>
           </header>
-          ${p.image ? `<figure class="article-figure"><img src="${esc(p.image)}" alt="${esc(loc(p.title))}" onerror="this.parentNode.remove()"></figure>` : ""}
+          <figure class="article-figure">
+            ${media({ tone: s.tone, text: "", image: p.image, alt: loc(p.title), cls: "media--wide" })}
+          </figure>
           ${videoBlocks(p) ? `<div class="article-videos">${videoBlocks(p)}</div>` : ""}
           <div class="article-body">
-            <aside class="article-aside">
-              <dl>
-                <div><dt>${t("article.byLabel")}</dt><dd>${esc(SITE.author)}</dd></div>
-                <div><dt>${t("article.dateLabel")}</dt><dd><time datetime="${esc(p.date)}">${fmtDate(p.date)}</time></dd></div>
-                <div><dt>${t("article.readLabel")}</dt><dd>${esc(t("card.min", { n: p.read }))}</dd></div>
-                ${isAdmin() ? `<div><dt>Admin</dt><dd><a class="text-link" href="admin.html#edit/${esc(encodeURIComponent(p.slug))}">Edit this article</a></dd></div>` : ""}
-                <div><dt>${t("article.share")}</dt><dd class="share-row">
-                  ${navigator.share ? `<button class="icon-btn" type="button" data-share="native" aria-label="${esc(t("article.share"))}">${ICON.share}</button>` : ""}
-                  <button class="icon-btn" type="button" data-share="copy" aria-label="${esc(t("article.copy"))}">${ICON.link}</button>
-                </dd></div>
-              </dl>
-            </aside>
             <div class="prose${poem ? " prose--poem" : ""}">
               ${body.map((para) => `<p>${esc(para).replace(/\n/g, "<br>")}</p>`).join("")}
               ${p.link ? `<p class="prose-link"><a class="btn" href="${esc(p.link.url)}" target="_blank" rel="noopener">${esc(loc(p.link.label))}</a></p>` : ""}
+            </div>
+            <div class="share-bar">
+              <span>${t("article.share")}</span>
+              ${navigator.share ? `<button class="icon-btn" type="button" data-share="native" aria-label="${esc(t("article.share"))}">${ICON.share}</button>` : ""}
+              <button class="icon-btn" type="button" data-share="copy" aria-label="${esc(t("article.copy"))}">${ICON.link}</button>
             </div>
           </div>
           ${galleryBlocks(p) ? `<div class="article-gallery">${galleryBlocks(p)}</div>` : ""}
         </article>
         <section class="block block--tint" aria-labelledby="related-title">
           <div class="wrap">
-            <h2 class="h2" id="related-title">${t("article.related")}</h2>
-            ${entries(related, true)}
+            <h2 class="rail-title" id="related-title">${t("article.related")}</h2>
+            ${cardGrid(related)}
           </div>
         </section>`,
       title: loc(p.title),
