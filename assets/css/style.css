@@ -1183,3 +1183,43 @@ html[lang="ko"] .band-title, html[lang="zh-Hans"] .band-title, html[lang="ja"] .
 @media (max-width: 960px) {
   .about { grid-template-columns: 1fr; }
 }
+
+/* Fix: masthead date sits above the wordmark instead of overlapping it */
+.masthead-date { position: static; order: -1; margin: 0 0 10px; text-align: center; }
+.masthead { padding-top: 16px; }
+.wordmark .wm { font-size: clamp(44px, 8.6vw, 128px); }
+
+/* ---- Overlap and overflow fixes ---- */
+/* Footer wordmark: small, so it never runs into the link columns */
+.footer .wordmark .wm { font-size: clamp(30px, 3.4vw, 44px); letter-spacing: 0; }
+.footer .wordmark .wm-sub { font-size: 10px; }
+.footer-grid > * { min-width: 0; }
+
+/* Mobile: nothing may be wider than the screen */
+html, body { overflow-x: hidden; }
+.top-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr) minmax(0, 1fr); }
+.card-title, .card-excerpt { overflow-wrap: anywhere; }
+@media (max-width: 960px) {
+  .top-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .navbar-inner { grid-template-columns: 44px minmax(0, 1fr) auto; padding: 0 12px; }
+  .nav-center { justify-self: center; }
+  .lang-select select { max-width: 110px; padding: 8px 26px 8px 10px; font-size: 11px; background-position: right 8px center; }
+  .card--lead .card-title { font-size: calc(32px * var(--ds)); }
+}
+
+/* Posters are mostly landscape: crop gently so their text stays readable */
+.card-media .media { aspect-ratio: 4 / 3; }
+.card--lead .card-media .media { aspect-ratio: 3 / 2; }
+.card--text .card-media .media { aspect-ratio: 4 / 3; }
+.card-media .media > img { transition: transform .8s var(--ease); }
+.card:hover .card-media .media > img { transform: scale(1.035); }
+.card-media .media { background: var(--bg-2); }
+
+/* Polish */
+.card-title { text-wrap: balance; }
+.card-by { padding-top: 12px; border-top: 1px solid var(--line); margin-top: 4px; }
+.rail { padding-bottom: clamp(44px, 6vw, 80px); }
+.top-col--c { padding-top: 0; }
+::selection { background: var(--ink); color: var(--on-ink); }
