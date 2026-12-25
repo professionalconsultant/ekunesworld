@@ -30,10 +30,10 @@
   --band-line: rgba(236, 230, 218, .16);
   --band-accent: #FFFFFF;
 
-  --f-display: "Playfair Display", "Noto Serif", Didot, "Bodoni 72", Georgia, serif;
+  --f-display: "Bodoni Moda", "Playfair Display", "Noto Serif", Didot, "Bodoni 72", Georgia, serif;
   --f-text: "Source Serif 4", "Noto Serif", Georgia, "Times New Roman", serif;
   --f-sans: "Inter", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --f-brand: "Playfair Display", "Noto Serif", Didot, "Bodoni 72", Georgia, serif;
+  --f-brand: "Bodoni Moda", "Playfair Display", "Noto Serif", Didot, "Bodoni 72", Georgia, serif;
   --ds: 1;              /* headline scale per script */
   --dsb: 1;             /* reading-text scale per script */
   --lh: 1.65;
@@ -1223,3 +1223,15 @@ html, body { overflow-x: hidden; }
 .rail { padding-bottom: clamp(44px, 6vw, 80px); }
 .top-col--c { padding-top: 0; }
 ::selection { background: var(--ink); color: var(--on-ink); }
+
+/* Didone headline details, as in the magazine: tight, high contrast */
+.wordmark .wm, .rail-title, .page-title, .next-title, .band-title, .block .h2 { font-optical-sizing: auto; letter-spacing: -.02em; }
+.card-title, .article-title, .hero-title { font-optical-sizing: auto; font-weight: 400; }
+.card-title { letter-spacing: -.01em; }
+
+/* Small headlines need a little more weight so the Didone hairlines hold up */
+.card-title, .entry-title { font-weight: 500; }
+/* Longer menu words (Mongolian, Russian, German...) must not touch the language selector */
+.nav { gap: clamp(12px, 1.6vw, 36px); }
+html[lang="mn"] .nav > li > a, html[lang="ru"] .nav > li > a, html[lang="de"] .nav > li > a, html[lang="nl"] .nav > li > a { letter-spacing: .06em; font-size: 11.5px; }
+.navbar-inner { column-gap: 16px; }
